@@ -52,4 +52,14 @@ int main(int argc, char *argv[]) {
         pthread_join(threadID[i], NULL);
 
     // Do something in sequential order
+
+
+    for (i = 0; i < N; i++) {
+        printf("c[%d] = %.1f\n", i, c[i]);
+    }
+
+    free(threadID);
+    free(workPackage);
+
+    return 0;
 }
