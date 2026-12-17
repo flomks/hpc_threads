@@ -2,11 +2,11 @@
 #include <stdlib.h>
 #include <time.h>
 
-#define N 10000000
+#define N 1000000000
 #define MIN_TIME 0.2
 #define MEASURE 9
 
-double a[N], b[N], c[N];
+double *a, *b, *c;
 
 static void vecAdd(int cur_N) {
     for (int i = 0; i < cur_N; i++) {
@@ -22,7 +22,20 @@ int main(int argc, char *argv[]) {
 
     struct timespec startTime, stopTime, diffTime;
 
-    for (int cur_N = 1; cur_N <= N; cur_N *= 10) {
+    a = (double *) malloc (N* sizeof (double));
+    b = (double *) malloc (N* sizeof (double));
+    c = (double *) malloc (N* sizeof (double));
+
+    if (a == NULL || b == NULL || c == NULL) {
+        fprintf(stderr, "Out of memory\n");
+        free (a);
+        free (b);
+        free (c);
+
+        return EXIT_FAILURE;
+    }
+
+    for (long long cur_N = 1; cur_N <= N; cur_N *= 10) {
 
         // init
         for (i = 0; i < cur_N; i++) {
@@ -84,5 +97,8 @@ int main(int argc, char *argv[]) {
         */
     }
 
+    free(a);
+    free(b);
+    free(c);
     return 0;
 }

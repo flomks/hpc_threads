@@ -4,12 +4,12 @@
 #include <time.h>
 
 
-#define N 10000000
+#define N 1000000000
 #define PROCS 2
 #define MIN_TIME 0.2
 #define MEASURE 9
 
-double a[N], b[N], c[N];
+double *a, *b, *c;
 
 typedef struct workPackage_S {
     int index0;
@@ -35,7 +35,21 @@ int main(int argc, char *argv[]) {
     //time struct
     struct timespec startTime, stopTime, diffTime;
 
-    for (int cur_N = 1; cur_N <= N; cur_N *= 10) {
+    a = (double *) malloc (N* sizeof (double));
+    b = (double *) malloc (N* sizeof (double));
+    c = (double *) malloc (N* sizeof (double));
+
+    if (a == NULL || b == NULL || c == NULL) {
+        fprintf(stderr, "Out of memory\n");
+        free (a);
+        free (b);
+        free (c);
+
+        return EXIT_FAILURE;
+    }
+
+
+    for (long long cur_N = 1; cur_N <= N; cur_N *= 10) {
         for (i = 0; i < cur_N; i++) {
             a[i] = i + 1.0;
             b[i] = i + 2.0;
@@ -117,6 +131,10 @@ int main(int argc, char *argv[]) {
         free(threadID);
         free(workPackage);
     }
+
+    free(a);
+    free(b);
+    free(c);
 
     return 0;
 }
