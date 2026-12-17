@@ -8,8 +8,8 @@
 
 double a[N], b[N], c[N];
 
-static void vecAdd(void) {
-    for (int i = 0; i < N; i++) {
+static void vecAdd(int cur_N) {
+    for (int i = 0; i < cur_N; i++) {
         c[i] = a[i] + b[i];
     }
 }
@@ -22,63 +22,67 @@ int main(int argc, char *argv[]) {
 
     struct timespec startTime, stopTime, diffTime;
 
-    // init
-    for (i = 0; i < N; i++) {
-        a[i] = i + 1.0;
-        b[i] = i + 2.0;
-    }
+    for (int cur_N = 1; cur_N <= N; cur_N *= 10) {
 
-    measure = 0;
-
-    // repeat
-    while (measure <= MEASURE) {
-
-        // start tiume
-        clock_gettime(CLOCK_MONOTONIC, &startTime);
-
-        for (r = 0; r < repetitions; r++) {
-            // vector add (seq)
-            vecAdd();
+        // init
+        for (i = 0; i < cur_N; i++) {
+            a[i] = i + 1.0;
+            b[i] = i + 2.0;
         }
 
-        // End time
-        clock_gettime(CLOCK_MONOTONIC, &stopTime);
+        measure = 0;
+        repetitions = 1;
+        totalTime = 0.0;
 
-        diffTime.tv_sec = stopTime.tv_sec - startTime.tv_sec;
-        diffTime.tv_nsec = stopTime.tv_nsec - startTime.tv_nsec;
+        // repeat
+        while (measure <= MEASURE) {
 
-        if (diffTime.tv_nsec < 0) {
-            diffTime.tv_nsec += 1000000000L;
-            diffTime.tv_sec--;
-        }
+            // start tiume
+            clock_gettime(CLOCK_MONOTONIC, &startTime);
 
-        elapsedTime = (double) diffTime.tv_sec +
-                      (double) diffTime.tv_nsec / 1E9;
+            for (r = 0; r < repetitions; r++) {
+                // vector add (seq)
+                vecAdd(cur_N);
+            }
 
-        if (measure == 0) {
-            if (elapsedTime < MIN_TIME)
-                repetitions *= 2;
-            else
+            // End time
+            clock_gettime(CLOCK_MONOTONIC, &stopTime);
+
+            diffTime.tv_sec = stopTime.tv_sec - startTime.tv_sec;
+            diffTime.tv_nsec = stopTime.tv_nsec - startTime.tv_nsec;
+
+            if (diffTime.tv_nsec < 0) {
+                diffTime.tv_nsec += 1000000000L;
+                diffTime.tv_sec--;
+            }
+
+            elapsedTime = (double) diffTime.tv_sec +
+                          (double) diffTime.tv_nsec / 1E9;
+
+            if (measure == 0) {
+                if (elapsedTime < MIN_TIME)
+                    repetitions *= 2;
+                else
+                    measure++;
+            } else {
+                totalTime += elapsedTime;
                 measure++;
-        } else {
-            totalTime += elapsedTime;
-            measure++;
+            }
         }
+
+        meanTime = totalTime / (MEASURE * (double) repetitions);
+
+        // mflops
+        const double mflops = cur_N / (meanTime * 1e6);
+        printf("%d %f\n", cur_N, mflops);
+
+        // vec[i] calculated values
+        /*
+        for (i = 0; i < N; i++) {
+            printf("c[%d] = %.1f\n", i, c[i]);
+        }
+        */
     }
-
-    meanTime = totalTime / (MEASURE * (double) repetitions);
-
-    // mflops
-    const double mflops = N / (meanTime * 1e6);
-    printf("%d %f\n", N, mflops);
-
-    // vec[i] calculated values
-    /*
-    for (i = 0; i < N; i++) {
-        printf("c[%d] = %.1f\n", i, c[i]);
-    }
-    */
-
 
     return 0;
 }
