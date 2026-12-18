@@ -4,10 +4,8 @@ set xlabel "Vector Size N"
 set ylabel "MFLOPS"
 
 set logscale x 10
-set logscale y 10
 
 set format x "10^{%L}"
-set format y "10^{%L}"
 
 set grid
 set key top left
