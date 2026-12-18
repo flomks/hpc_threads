@@ -1,4 +1,6 @@
-## main
+## c_i=2i+3
+
+## main parallele Berechnung
 
 ```powershell
 gcc -std=c17 -O0 -pthread src/main.c -o out/main
@@ -15,7 +17,7 @@ gnuplot -persist -e "set grid; set xlabel 'Threads'; set ylabel 'MFLOPS'; plot '
 ```
 
 -----
-## default
+## default sequenzielle Berechnung
 ```powershell
 gcc -std=c17 -O0 -pthread src/default.c -o out/default
 ```
